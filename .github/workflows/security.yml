@@ -74,6 +74,7 @@ jobs:
     name: Image and files (Trivy)
     runs-on: ubuntu-latest
     permissions:
+      actions: read # upload-sarif reads its own workflow run; a private repository refuses that without this
       contents: read
       security-events: write
     steps:
@@ -97,8 +98,17 @@ jobs:
           exit-code: "1"
           format: sarif
           output: trivy-image.sarif
-      - uses: github/codeql-action/upload-sarif@v3
+          # without this the action drops the severity filter for SARIF output, and exit-code then fails on any finding
+          limit-severities-for-sarif: true
+      # the report is kept with the run; code scanning takes it only once it is on for the repository (variable CODE_SCANNING_ENABLED)
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: trivy-image-sarif
+          path: trivy-image.sarif
+          if-no-files-found: ignore
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always() && vars.CODE_SCANNING_ENABLED == 'true' && hashFiles('trivy-image.sarif') != ''
         with:
           sarif_file: trivy-image.sarif
           category: trivy-image

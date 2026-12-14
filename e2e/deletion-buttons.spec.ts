@@ -203,7 +203,8 @@ test('Delete Loan on the CAP list asks for a reason, files the request and flags
 })
 
 test('without Delete Applications the CAP menu has no Delete Loan', async ({ page }) => {
-  await signIn(page, ['View Credit Applications'])
+  // Edit Loan is offered only with Edit Applications (UD-06), so it stands for the menu being open
+  await signIn(page, ['View Credit Applications', 'Edit Applications'])
   await page.route('**/api/v1/applications?**', (r) => json(r, paged([application])))
   await page.goto('/applications')
   await page.getByText('KCB/CAP/202610/000021').hover()
