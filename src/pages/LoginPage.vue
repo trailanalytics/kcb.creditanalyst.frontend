@@ -12,7 +12,7 @@ const router = useRouter()
 const form = reactive({ email: '', password: '' })
 const errors = ref<Record<string, string[]>>({})
 const busy = ref(false)
-const version = import.meta.env.VITE_APP_VERSION ?? '3.0'
+const version = import.meta.env.VITE_APP_VERSION ?? '3.0.1'
 
 async function submit() {
   busy.value = true
